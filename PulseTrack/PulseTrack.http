@@ -1,0 +1,6 @@
+@PulseTrack_HostAddress = http://localhost:5293
+
+GET {{PulseTrack_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
