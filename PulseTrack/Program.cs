@@ -1,4 +1,4 @@
-using PulseTrack;
+using PulseTrack.Hubs;
 using PulseTrack.Interface;
 using PulseTrack.Services;
 
@@ -11,6 +11,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddSingleton<IPatientHandler, PatientHandler>();
+builder.Services.AddSingleton<IAlertHandler, AlertHandler>();
 
 builder.Services.AddHostedService<VitalsService>();
 builder.Services.AddSignalR();

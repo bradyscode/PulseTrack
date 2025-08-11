@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.SignalR;
+using PulseTrack.Hubs;
 using PulseTrack.Interface;
 using PulseTrack.Models;
 using RabbitMQ.Client;
@@ -14,11 +15,13 @@ namespace PulseTrack.Services
     {
         private readonly IPatientHandler _patientHandler;
         private readonly IHubContext<AlertHub> _hubContext;
+        private readonly IAlertHandler _alertHandler;
 
-        public VitalsService(IPatientHandler patientHandler, IHubContext<AlertHub> hubContext)
+        public VitalsService(IPatientHandler patientHandler, IHubContext<AlertHub> hubContext, IAlertHandler alertHandler)
         {
             _patientHandler = patientHandler;
             _hubContext = hubContext;
+            _alertHandler = alertHandler;
         }
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -49,7 +52,7 @@ namespace PulseTrack.Services
 
                 if (alert)
                 {
-                    await _patientHandler.SaveAlertAsync(patientInformation);
+                    await _alertHandler.HandleAlertAsync(patientInformation);
 
                     await _hubContext.Clients.All.SendAsync("ReceiveAlert", patientInformation);
                 }

@@ -1,64 +1,68 @@
 ﻿using PulseTrack.Models;
+using RabbitMQ.Client;
+using System.Text.Json;
+using System.Text;
 
 namespace PulseTrack.Interface
 {
     public class PatientHandler : IPatientHandler
     {
-        private ILogger<PatientHandler> _logger;
+        private readonly ILogger<PatientHandler> _logger;
 
-        public PatientHandler(ILogger<PatientHandler> logger) 
+        public PatientHandler(ILogger<PatientHandler> logger)
         {
             _logger = logger;
         }
         public bool HasHighVitals(Vitals vitals)
         {
-			try
-			{
-                if(HasHighBloodPressure(vitals.BloodPressure))
+            try
+            {
+                if (HasHighBloodPressure(vitals.BloodPressure))
                 {
                     return true;
                 }
-                if(HasHighTempature(vitals.Tempature))
+                if (HasHighTempature(vitals.Tempature))
                 {
                     return true;
                 }
-                if (HasHighHeartRate(vitals.HeartRate))
+                if (HasAbnormalHeartRate(vitals.HeartRate))
                 {
                     return true;
                 }
                 return false;
-			}
-			catch (Exception ex)
-			{
+            }
+            catch (Exception ex)
+            {
                 _logger.LogError(ex.Message);
                 return false;
-			}
+            }
         }
 
-        private bool HasHighHeartRate(int heartRate)
+        private bool HasAbnormalHeartRate(int heartRate)
         {
-            //TODO: Check Heart Rate for abnormality
+            if (heartRate > 100 || heartRate < 60)
+                return true;
             return true;
         }
 
         private bool HasHighTempature(float tempature)
         {
             //TODO: Check Tempature for abnormality
-            return true;
+            if (tempature > 98.5f)
+                return true;
+            return false;
         }
 
         private bool HasHighBloodPressure(string bloodPressure)
         {
             //TODO: Check BP for abnormality
+            var systolic = int.Parse(bloodPressure.Split('/')[0]);
+            var diastolic = int.Parse(bloodPressure.Split('/')[1]);
+            if (systolic > 120 || diastolic > 80)
+                return true;
             return true;
         }
 
-        public Task SaveAlertAsync(Vitals patientInformation)
-        {
-            // TODO: Add your alert protocol here:
-            // 1. Save alert to DB
-            Console.WriteLine($"[ALERT LOGGED] Patient {patientInformation.PatientId} - Vitals out of range");
-            return Task.CompletedTask;
-        }
+
     }
 }
