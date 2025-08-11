@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 
-namespace PulseTrack
+namespace PulseTrack.Hubs
 {
     public class AlertHub : Hub
     {
