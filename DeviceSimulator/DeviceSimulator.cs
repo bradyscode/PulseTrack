@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text;
 using RabbitMQ.Client;
 
-public class Program
+public class DeviceSimulator
 {
     public static async Task Main(string[] args)
     {
